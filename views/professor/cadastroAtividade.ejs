@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <title>Cadastro de Atividade</title>
+    <link rel="stylesheet" href="/css/stylestelas.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <script src="/js/professores/cadastroAtividade.js"></script>
+</head>
+<body class="bg-light">
+
+    <br><br><br>
+
+    <div class="container mt-5">
+        <h2>Cadastro de Atividade</h2>
+
+        <form id="cadastro-atividade-form" action="/professor/cadastrarAtividade" method="POST">
+            <div class="mb-3">
+                <label for="titulo" class="form-label">Título da Atividade</label>
+                <input type="text" class="form-control" name="titulo" id="titulo" required>
+            </div>
+
+            <div class="mb-3">
+                <label for="descricao" class="form-label">Descrição</label>
+                <textarea class="form-control" name="descricao" id="descricao" rows="3" required></textarea>
+            </div>
+
+            <div class="mb-3">
+                <label for="data_entrega" class="form-label">Prazo de Entrega</label>
+                <input type="date" class="form-control" name="data_entrega" id="data_entrega" required>
+            </div>
+
+            <!-- Turmas -->
+            <div class="mb-3">
+                <label for="id_turma" class="form-label">Turma</label>
+                <select class="form-select" name="id_turma" id="id_turma" required>
+                    <option value="">Selecione...</option>
+                    <% turmas.forEach(t => { %>
+                        <option value="<%= t.ID_turma %>">
+                            <%= t.Nome %>
+                        </option>
+                    <% }) %>
+                </select>
+            </div>
+
+            <% if (disciplina) { %>
+                <!-- Disciplina definida automaticamente -->
+                <input type="hidden" name="id_disciplina" id="id_disciplina" value="<%= disciplina.ID_disciplina %>">
+
+                <div class="mb-3">
+                    <label class="form-label">Disciplina</label>
+                    <input type="text" class="form-control" value="<%= disciplina.Nome %>" readonly>
+                </div>
+            <% } else { %>
+                <div class="alert alert-warning">
+                    Nenhuma disciplina associada ao professor. Verifique seu cadastro.
+                </div>
+            <% } %>
+
+            <!-- Professor (cookie) -->
+            <input type="hidden" name="id_professor" id="id_professor" value="<%= idProfessor %>">
+        
+            <button class="btn btn-primary" id="btn-cadastrar">Cadastrar Atividade</button>
+            <a href="/professor" class="btn btn-secondary">Cancelar</a>
+        </form>
+        <br>
+    </div>
+
+</body>
+</html>

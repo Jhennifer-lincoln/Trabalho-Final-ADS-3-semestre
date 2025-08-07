@@ -1,0 +1,50 @@
+
+  <script src="/js/serie/serieCadastro.js"></script>
+  <div class="container py-5">
+    <div class="row pt-5 justify-content-center">
+      <div class="col-lg-8">
+        <div class="bg-light p-5">
+          <h2 class="mb-4">Cadastro de Série</h2>
+
+          <div id="mensagem" class="alert alert-danger d-none" role="alert"></div>
+          
+          <form id="formSerie" action="/colaborador/cadastrarSerie" method="POST">
+            
+            <!-- Nome da Série -->
+            <div class="form-group mb-3">
+              <label for="nome">Nome da Série:</label>
+              <input type="text" class="form-control" id="nome" name="nome" required>
+            </div>
+            
+            <!-- Descrição -->
+            <div class="form-group mb-3">
+              <label for="descricao">Descrição:</label>
+              <textarea class="form-control" id="descricao" name="descricao" rows="3" required></textarea>
+            </div>
+            
+            <!-- Ano Letivo -->
+            <div class="form-group mb-3">
+              <label for="anoLetivo_id">Ano Letivo</label>
+              <select class="form-control" id="anoLetivo_id" name="anoLetivo_id" required>
+                <option value="">Selecione o Ano Letivo</option>
+                <% for(let i=0; i<anosLetivos.length; i++) { %>
+                  <option value="<%= anosLetivos[i].id_anoLetivo %>">
+                    <%= anosLetivos[i].ano %>
+                  </option>
+                  <% } %>
+              </select>
+            </div>
+            
+            <!-- Botões -->
+            <div class="form-group mb-0">
+              <div class="mb-3">
+                <button class="btn btn-primary" id="btn-cadastrar">Cadastrar</button>
+                <a class="btn btn-default" href="/colaborador/listaSerie"> Voltar</a>
+              </div>
+            </div>
+            
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>

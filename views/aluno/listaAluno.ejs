@@ -1,0 +1,201 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/stylestelas.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<br><br><br>
+<div class="container mt-5">
+  <!-- Cabeçalho com título e botões -->
+  <div class="row mb-4">
+    <div class="col-md-6 d-flex align-items-center">
+      <h3 class="mb-0">Lista de Alunos</h3>
+    </div>
+    <div class="col-md-6 text-end">
+      <a href="/colaborador/cadastrarAluno" class="btn btn-primary me-2">
+        <i class="bi bi-person-plus"></i> Adicionar Aluno
+      </a>
+      <a href="/colaborador/relatorioAluno" class="btn btn-outline-success">
+        <i class="bi bi-file-earmark-text"></i> Relatório
+      </a>
+    </div>
+  </div>
+
+  <!-- Filtros -->
+  <div class="row mb-3">
+    <div class="col-md-4">
+      <input type="text" id="filtroNome" class="form-control" placeholder="Filtrar por nome">
+    </div>
+    <div class="col-md-4">
+      <input type="text" id="filtroCpf" class="form-control" placeholder="Filtrar por CPF">
+    </div>
+    <div class="col-md-4">
+      <select id="filtroStatus" class="form-select">
+        <option value="">Todos os status</option>
+        <option value="ativo">Ativo</option>
+        <option value="inativo">Inativo</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Legenda dos ícones -->
+  <div class="mb-3">
+    <span class="me-2">
+      <button class="btn btn-outline-secondary btn-sm" disabled>
+        <i class="bi bi-upload"></i>
+      </button> Entregas
+    </span>
+    <span class="me-2">
+      <button class="btn btn-outline-info btn-sm" disabled>
+        <i class="bi bi-journal-check"></i>
+      </button> Matrícula
+    </span>
+    <span class="me-2">
+      <button class="btn btn-outline-success btn-sm" disabled>
+        <i class="bi bi-cash-stack"></i>
+      </button> Mensalidades
+    </span>
+    <span class="me-2">
+      <button class="btn btn-outline-warning btn-sm" disabled>
+        <i class="bi bi-clipboard-data"></i>
+      </button> Notas
+    </span>
+    <span class="me-2">
+      <button class="btn btn-outline-danger btn-sm" disabled>
+        <i class="bi bi-trash3"></i>
+      </button> Excluir
+    </span>
+  </div>
+</div>
+
+
+<% if (alunos && alunos.length> 0) { %>
+  <div class="table-responsive">
+    <table class="table table-striped table-hover">
+      <thead class="table-dark">
+        <tr>
+          <th>Nome</th>
+          <th>Email</th>
+          <th>CPF</th>
+          <th>Data de Nascimento</th>
+          <th>Status</th>
+          <th class="text-center">Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% alunos.forEach(aluno=> { %>
+          <tr>
+            <td>
+              <%= aluno.nome %>
+            </td>
+            <td>
+              <%= aluno.email %>
+            </td>
+            <td>
+              <%= aluno.cpf %>
+            </td>
+            <td>
+              <%= new Date(aluno.data_nascimento).toLocaleDateString('pt-BR') %>
+            </td>
+            <td>
+             <span class="badge <%= aluno.ativo ? 'bg-primary' : 'bg-danger' %>">
+  <%= aluno.ativo ? "Ativo" : "Inativo" %>
+</span>
+            </td>
+            <td class="text-center">
+              <button class="btn btn-outline-secondary btn-sm me-1 btn-entrega" data-id="<%= aluno.id_aluno %>"
+                data-nome="<%= aluno.nome %>" title="Entregas">
+                <i class="bi bi-upload"></i>
+              </button>
+              <button class="btn btn-outline-info btn-sm me-1 btn-matricula" data-id="<%= aluno.id_aluno %>"
+                data-nome="<%= aluno.nome %>" title="Matrícula">
+                <i class="bi bi-journal-check"></i>
+              </button>
+              <% if (!aluno.ativo) { %>
+  <button class="btn btn-outline-success btn-sm btn-ativar" data-id="<%= aluno.id_aluno %>" title="Ativar Aluno">
+    <i class="bi bi-check-circle"></i>
+  </button>
+<% } %>
+              <button class="btn btn-outline-warning btn-sm me-1 btn-nota" data-id="<%= aluno.id_aluno %>"
+                data-nome="<%= aluno.nome %>" title="Notas">
+                <i class="bi bi-clipboard-data"></i>
+              </button>
+              <button class="btn btn-outline-danger btn-sm btn-excluir" data-id="<%= aluno.id_aluno %>"
+                data-nome="<%= aluno.nome %>" title="Excluir">
+                <i class="bi bi-trash3"></i>
+              </button>
+            </td>
+          </tr>
+          <% }) %>
+      </tbody>
+    </table>
+  </div>
+  <% } else { %>
+    <div class="alert alert-warning text-center" role="alert">
+      Nenhum aluno cadastrado.
+    </div>
+    <% } %>
+      </div>
+
+      <!-- Modal de Exclusão -->
+      <div class="modal fade" id="modalConfirmarExclusao" tabindex="-1">
+        <div class="modal-dialog">
+          <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+              <h5 class="modal-title">Confirmar Exclusão</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+              <p id="mensagemExclusao">Deseja realmente excluir este aluno?</p>
+              <p id="erroExclusao" class="text-danger fw-bold d-none"></p>
+            </div>
+            <div class="modal-footer">
+              <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Voltar</button>
+              <button type="button" class="btn btn-danger" id="btnConfirmarExclusao">Excluir</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal de Listagem -->
+      <div class="modal fade" id="modalListagem" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+          <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+              <h5 class="modal-title" id="modalTitulo">Listagem</h5>
+              <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="modalCorpo">
+              Carregando...
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scripts -->
+      <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+      <script src="/js/scriptstelas.js"></script>
+      <script src="/js/alunos/alunolista.js"></script>
+      <script src="/js/alunos/filtro.js"></script>
+      <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const botoesAtivar = document.querySelectorAll(".btn-ativar");
+
+    botoesAtivar.forEach(botao => {
+      botao.addEventListener("click", async () => {
+        const id = botao.getAttribute("data-id");
+        if (confirm("Deseja ativar este aluno?")) {
+          const resposta = await fetch(`/colaborador/ativarAluno/${id}`, {
+            method: "PUT"
+          });
+
+          const resultado = await resposta.json();
+          if (resultado.ok) {
+            alert("Aluno ativado com sucesso!");
+            location.reload();
+          } else {
+            alert("Erro ao ativar aluno: " + resultado.msg);
+          }
+        }
+      });
+    });
+  });
+</script> 

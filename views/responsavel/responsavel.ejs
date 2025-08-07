@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área dos Pais</title>
+    <link rel="stylesheet" href="/css/styles.css">
+    <script src="/js/scriptstelas.js" defer></script>
+</head>
+<body>
+    <section class="titulo-pagina">
+        <h2>Área dos Pais</h2>
+    </section>
+
+    <section class="conteudo-principal">
+        <div class="container-turmas">
+            <h3>Gerenciamento</h3>
+            <div class="lista-turmas">
+                <% turmas.forEach((turma) => { %>
+                    <div class="item-turma">
+                        <input type="radio" id="turma<%= turma.id_turma %>" name="turmas">
+                        <label for="turma<%= turma.id_turma %>"><%= turma.nome %></label>
+                        <span class="status">Advertências: <%= turma.advertencias_concluidas %>/<%= turma.total_advertencias %></span>
+                    </div>
+                <% }); %>
+            </div>
+
+            <div class="botoes-acao">
+                <button id="atualizar-dados">Atualizar Dados</button>
+            </div>
+        </div>
+
+        <div class="container-calendario">
+            <h3>Calendário</h3>
+            <div class="seletor-datas">
+                <select id="selecionar-dia"></select>
+                <select id="selecionar-mes"></select>
+                <select id="selecionar-ano"></select>
+            </div>
+            <table id="tabela-calendario">
+                <thead>
+                    <tr>
+                        <th>Dom</th>
+                        <th>Seg</th>
+                        <th>Ter</th>
+                        <th>Qua</th>
+                        <th>Qui</th>
+                        <th>Sex</th>
+                        <th>Sáb</th>
+                    </tr>
+                </thead>
+                <tbody id="corpo-calendario">
+                </tbody>
+            </table>
+            <br>
+            <button id="mostrar-esconder">Mostrar/Esconder Atualizações</button>
+        </div>
+    </section>
+</body>
+</html>

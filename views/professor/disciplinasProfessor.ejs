@@ -1,0 +1,140 @@
+<!-- DISCIPLINAS x PROFESSOR -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Associações Professor x Disciplina</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="/css/stylestelas.css">
+  <style>
+    .btn-azul {
+      background-color: #007BFF;
+      border-color: #007BFF;
+      color: white;
+    }
+    .btn-azul:hover {
+      background-color: #0056b3;
+      border-color: #0056b3;
+    }
+  </style>
+</head>
+<body class="bg-light">
+  <br><br><br><br>
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+  <h3>Associações Professor × Disciplina</h3>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#modalAssociar">+ Associar</button>
+
+</div>
+
+
+
+  <% if (associacoes.length > 0) { %>
+    <%
+  // Agrupa por professor
+  let professoresMap = {};
+  associacoes.forEach(a => {
+    if (!professoresMap[a.professor_id]) {
+      professoresMap[a.professor_id] = {
+        nome: a.professor,
+        disciplinas: []
+      };
+    }
+    professoresMap[a.professor_id].disciplinas.push(a.disciplina);
+  });
+%>
+    <div class="table-responsive">
+      <table class="table table-striped table-bordered">
+        <thead class="table-dark">
+          <tr>
+            <th>ID Professor</th>
+            <th>Nome do Professor</th>
+            <th>Disciplina</th>
+          </tr>
+        </thead>
+        <tbody>
+  <% Object.entries(professoresMap).forEach(([id, dados]) => { %>
+    <tr>
+      <td><%= id %></td>
+      <td><%= dados.nome %></td>
+      <td>
+        <% dados.disciplinas.forEach(d => { %>
+          <span class="badge bg-primary me-1"><%= d %></span>
+        <% }) %>
+      </td>
+    </tr>
+  <% }) %>
+</tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="alert alert-warning text-center mt-3">
+      Nenhuma associação professor-disciplina encontrada.
+    </div>
+  <% } %>
+</div>
+
+<!-- MODAL DE ADICIONAR ASSOCIAÇÃO -->
+<div class="modal fade" id="modalAssociar" tabindex="-1">
+
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form id="formAssociacao">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title">Nova Associação</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="professor_id" class="form-label">Professor</label>
+            <select class="form-select" id="professor_id" name="professor_id" required>
+              <% professores.forEach(p => { %>
+                <option value="<%= p.id_professor %>"><%= p.nome %></option>
+              <% }) %>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label for="disciplinas" class="form-label">Disciplinas</label>
+            <select class="form-select" id="disciplinas" name="disciplinas" multiple required>
+              <% disciplinas.forEach(d => { %>
+                <option value="<%= d.id_disciplina %>"><%= d.nome %></option>
+              <% }) %>
+            </select>
+            <small class="text-muted">Segure Ctrl para selecionar várias disciplinas</small>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Salvar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.getElementById('formAssociacao').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const professor_id = document.getElementById('professor_id').value;
+    const disciplinas = Array.from(document.getElementById('disciplinas').selectedOptions).map(opt => opt.value);
+
+    const resposta = await fetch('/colaborador/adicionarDisciplinaPro', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ professor_id, disciplinas })
+    });
+
+    const resultado = await resposta.json();
+    if (resultado.ok) {
+      alert('Associação realizada com sucesso!');
+      location.reload();
+    } else {
+      alert('Erro: ' + resultado.msg);
+    }
+  });
+</script>
+</body>
+</html>

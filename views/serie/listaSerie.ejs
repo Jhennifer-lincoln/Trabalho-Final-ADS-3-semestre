@@ -1,0 +1,119 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/stylestelas.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+
+<br><br><br>
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Lista de Séries</h3>
+    <a href="/colaborador/cadastrarSerie" class="btn btn-primary">+ Adicionar Série</a>
+    
+  </div>
+  <div class="row mb-3">
+  <div class="col-md-6">
+    <input type="text" id="filtroNome" class="form-control" placeholder="Filtrar por nome da série (ex: 1º Ano)">
+  </div>
+  <div class="col-md-6">
+    <input type="number" id="filtroAno" class="form-control" placeholder="Filtrar por ano letivo (ex: 2024)">
+  </div>
+</div>
+  <div class="mb-3">
+    <span class="me-2">
+      <button class="btn btn-outline-info btn-sm" disabled><i class="bi bi-journal-text"></i></button> Grade Curricular
+    </span>
+    <span class="me-2">
+      <button class="btn btn-outline-secondary btn-sm" disabled><i class="bi bi-people"></i></button> Matrículas
+    </span>
+    <span class="me-2">
+      <button class="btn btn-outline-warning btn-sm" disabled><i class="bi bi-building"></i></button> Turmas
+    </span>
+    <span class="me-2">
+      <button class="btn btn-outline-danger btn-sm" disabled><i class="bi bi-trash3-fill"></i></button> Excluir
+    </span>
+  </div>
+  <a href="/colaborador/relatorioSerie" class="btn btn-outline-success mb-3">
+  <i class="bi bi-file-earmark-text"></i> Relatório
+</a>
+
+  <% if (series && series.length > 0) { %>
+    <div class="table-responsive">
+      <table class="table table-striped table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Nome</th>
+            <th>Descrição</th>
+            <th>Ano Letivo</th>
+            <th class="text-center">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% series.forEach(serie => { %>
+            <tr>
+              <td><%= serie.nome %></td>
+              <td><%= serie.descricao %></td>
+              <td><%= serie.ano %></td>
+              <td class="text-center">
+                <button class="btn btn-outline-info btn-sm me-1 btn-grade" data-id="<%= serie.id %>" title="Grade Curricular">
+                  <i class="bi bi-journal-text"></i>
+                </button>
+                <button class="btn btn-outline-secondary btn-sm me-1 btn-matriculas" data-id="<%= serie.id %>" title="Matrículas">
+                  <i class="bi bi-people"></i>
+                </button>
+                <button class="btn btn-outline-warning btn-sm me-1 btn-turmas" data-id="<%= serie.id %>" title="Turmas">
+                  <i class="bi bi-building"></i>
+                </button>
+                <button class="btn btn-outline-danger btn-sm btn-excluir" data-id="<%= serie.id %>" data-nome="<%= serie.nome %>" title="Excluir Série">
+                  <i class="bi bi-trash3-fill"></i>
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="alert alert-warning text-center" role="alert">
+      Nenhuma série cadastrada.
+    </div>
+  <% } %>
+</div>
+
+<!-- Modal Genérico -->
+<div class="modal fade" id="modalListagem" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header bg-primary text-white">
+        <h5 class="modal-title" id="modalTitulo"></h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body" id="modalCorpo">
+        <!-- Conteúdo dinâmico via JS -->
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de Exclusão -->
+<div class="modal fade" id="modalConfirmarExclusao" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header bg-danger text-white">
+        <h5 class="modal-title">Confirmar Exclusão</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div id="mensagemExclusao" class="mb-2 fw-bold">Deseja realmente excluir esta série?</div>
+        <div id="erroExclusao" class="alert alert-warning d-none"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Voltar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmarExclusao">Excluir</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/js/serie/serieLista.js"></script>
+<script src="/js/serie/filtro.js"></script>

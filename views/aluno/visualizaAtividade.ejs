@@ -1,0 +1,39 @@
+<link rel="stylesheet" href="/css/stylestelas.css">
+<script src="/js/alunos/entregaAtividade.js"></script>
+
+<section class="page-title">
+    <h2>Atividade - <%= atividade.Titulo %></h2>
+</section>
+
+<section class="main-content">
+    <div class="atividade-detalhes">
+        <p><strong>Disciplina:</strong> <%= atividade.Disciplina %></p>
+        <p><strong>Turma:</strong> <%= atividade.Turma %></p>
+        <p><strong>Descrição:</strong> <%= atividade.Descricao %></p>
+        <p><strong>Prazo de Entrega:</strong> <%= atividade.Data_entrega ? new Date(atividade.Data_entrega).toLocaleDateString() : 'Sem data' %></p>
+    </div>
+
+    <div class="entrega-form">
+        <h3><%= entrega ? "Substituir Arquivo Enviado" : "Enviar Arquivo" %></h3>
+
+        <% if (entrega) { %>
+            <p><strong>Arquivo enviado:</strong> <a href="/<%= entrega.Caminho_arquivo %>" target="_blank"><%= entrega.Caminho_arquivo.split('/').pop() %></a></p>
+        <% } %>
+
+        <form id="form-entrega" action="/aluno/entregarAtividade" method="POST" enctype="multipart/form-data">
+            <input type="hidden" name="id_atividade" id="id_atividade" value="<%= atividade.ID_atividade %>">
+            <input type="hidden" name="id_aluno" id="id_aluno" value="<%= idAluno %>">
+
+            <div class="mb-3">
+                <label for="arquivo" class="form-label">Escolha o arquivo</label>
+                <input type="file" class="form-control" id="arquivo" name="arquivo" required>
+            </div>
+
+            <button class="btn btn-<%= entrega ? 'warning' : 'success' %>" id="btn-entregar">
+                <%= entrega ? 'Substituir Entrega' : 'Entregar Atividade' %>
+            </button>
+        </form>
+    </div>
+</section>
+
+<br><br><br><br>

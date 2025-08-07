@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <title>Relatório de Alunos</title>
+  <link rel="stylesheet" href="/css/stylestelas.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+</head>
+<body class="bg-light">
+  <div class="container my-5">
+    <section class="page-title text-center border-bottom pb-2 mb-4">
+      <h2 class="text-primary">Relatório de Alunos</h2>
+    </section>
+
+    <!-- Campo de Filtro -->
+    <div class="mb-4">
+      <input type="text" id="campoBusca" class="form-control" placeholder="Filtrar por nome do aluno, turma ou responsável...">
+    </div>
+
+    <% if (erro) { %>
+      <div class="alert alert-danger text-center"><%= erro %></div>
+    <% } else if (alunos && alunos.length > 0) { %>
+      <div class="table-responsive">
+        <table class="table table-bordered shadow-sm" id="tabelaRelatorio">
+          <thead class="table-dark text-center">
+            <tr>
+              <th>Aluno</th>
+              <th>Email</th>
+              <th>CPF</th>
+              <th>Nascimento</th>
+              <th>Sexo</th>
+              <th>Série</th>
+              <th>Turma</th>
+              <th>Ano Letivo</th>
+              <th>Disciplinas</th>
+              <th>Responsável</th>
+              <th>Email Resp.</th>
+              <th>Telefone Resp.</th>
+            </tr>
+          </thead>
+          <tbody class="text-center align-middle">
+            <% alunos.forEach(a => { %>
+              <tr>
+                <td><%= a.nome_aluno %></td>
+                <td><%= a.email %></td>
+                <td><%= a.CPF %></td>
+                <td><%= new Date(a.Data_nascimento).toLocaleDateString('pt-BR') %></td>
+                <td><%= a.Sexo %></td>
+                <td><%= a.serie || "-" %></td>
+                <td><%= a.turma || "-" %></td>
+                <td><%= a.ano_letivo || "-" %></td>
+                <td><%= a.disciplinas || "-" %></td>
+                <td><%= a.nome_responsavel || "-" %></td>
+                <td><%= a.email_responsavel || "-" %></td>
+                <td><%= a.telefone_responsavel || "-" %></td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-4 text-end">
+        <button id="btnExportPDF" class="btn btn-danger me-2">Exportar PDF</button>
+        <button id="btnExportExcel" class="btn btn-success">Exportar Excel</button>
+      </div>
+    <% } else { %>
+      <div class="alert alert-warning text-center">Nenhum aluno encontrado para o relatório.</div>
+    <% } %>
+  </div>
+
+  <!-- Filtro por nome, turma ou responsável -->
+  <script>
+    document.getElementById("campoBusca").addEventListener("keyup", function () {
+      const termo = this.value.toLowerCase();
+      const linhas = document.querySelectorAll("#tabelaRelatorio tbody tr");
+
+      linhas.forEach(linha => {
+        const nomeAluno = linha.cells[0].textContent.toLowerCase();
+        const turma = linha.cells[6].textContent.toLowerCase();
+        const responsavel = linha.cells[9].textContent.toLowerCase();
+
+        if (nomeAluno.includes(termo) || turma.includes(termo) || responsavel.includes(termo)) {
+          linha.style.display = "";
+        } else {
+          linha.style.display = "none";
+        }
+      });
+    });
+  </script>
+
+  <!-- Exportação -->
+  <script>
+    document.getElementById("btnExportPDF")?.addEventListener("click", () => {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      doc.autoTable({ html: "#tabelaRelatorio" });
+      doc.save("relatorio_alunos.pdf");
+    });
+
+    document.getElementById("btnExportExcel")?.addEventListener("click", () => {
+      const wb = XLSX.utils.table_to_book(document.getElementById("tabelaRelatorio"));
+      XLSX.writeFile(wb, "relatorio_alunos.xlsx");
+    });
+  </script>
+</body>
+</html>

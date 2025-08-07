@@ -1,0 +1,39 @@
+<script src="/js/anoLetivo/cadastroAnoLetivo.js"></script>
+<div class="container py-5">
+  <div class="row pt-5 justify-content-center">
+    <div class="col-lg-8">
+      <div class="bg-light p-5">
+        <h2 class="mb-4">Cadastro de Ano Letivo</h2>
+
+        <div id="mensagemErro" class="alert alert-danger" style="display:none;"></div>
+        <div id="mensagemSucesso" class="alert alert-success" style="display:none;"></div>
+
+        <form id="formAnoLetivo" action="/colaborador/cadastrarAnoLetivo" method="POST">
+
+          <!-- Ano -->
+          <div class="form-group mb-3">
+            <label for="ano">Ano:</label>
+            <input type="number" class="form-control" id="ano" name="ano" value="<%= typeof ano !== 'undefined' ? ano : '' %>" 
+                   min="1900" max="2100" required>
+          </div>
+
+          <!-- Dias Letivos -->
+          <div class="form-group mb-3">
+            <label for="diasLetivo">Dias Letivos:</label>
+            <input type="number" class="form-control" id="diasLetivo" name="diasLetivo" value="<%= typeof diasLetivo !== 'undefined' ? diasLetivo : '' %>" 
+                   min="100" max="300" required>
+          </div>
+
+          <!-- Botões -->
+          <div class="form-group mb-0">
+            <div class="mb-3">
+              <button class="btn btn-primary" id="btn-cadastrar">Cadastrar</button>
+              <a class="btn btn-secondary" href="/colaborador/listaAnoLetivo">Voltar</a>
+            </div>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

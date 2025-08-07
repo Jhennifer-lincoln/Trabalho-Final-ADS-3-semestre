@@ -1,0 +1,290 @@
+-- Criar Banco de Dados
+CREATE DATABASE PFS1_10442417480;
+USE PFS1_10442417480;
+
+-- Criar Tabela AnoLetivo
+CREATE TABLE AnoLetivo (
+    ID_anoLetivo INT PRIMARY KEY AUTO_INCREMENT,
+    Ano INT UNIQUE NOT NULL,
+    DiasLetivo INT NOT NULL
+);
+
+-- Criar Tabela Sala
+CREATE TABLE Sala (
+    ID_sala INT PRIMARY KEY AUTO_INCREMENT,
+    Nome CHAR(255),
+    Capacidade INT,
+    Localizacao CHAR(255)
+);
+
+-- Criar Tabela Serie
+CREATE TABLE Serie (
+    ID_serie INT PRIMARY KEY AUTO_INCREMENT,
+    Nome CHAR(255),
+    Descricao CHAR(255),
+    AnoLetivo_ID INT,
+    FOREIGN KEY (AnoLetivo_ID) REFERENCES AnoLetivo(ID_anoLetivo)
+);
+
+-- Criar Tabela Grade Curricular
+CREATE TABLE Grade_Curricular (
+    ID_grade INT PRIMARY KEY AUTO_INCREMENT,
+    Serie_ID INT,
+    AnoLetivo_ID INT,
+    Disciplinas CHAR(255),
+    Carga_Horaria INT,
+    FOREIGN KEY (Serie_ID) REFERENCES Serie(ID_serie),
+    FOREIGN KEY (AnoLetivo_ID) REFERENCES AnoLetivo(ID_anoLetivo)
+);
+
+-- Criar Tabela Disciplina
+CREATE TABLE Disciplina (
+    ID_disciplina INT PRIMARY KEY AUTO_INCREMENT,
+    Nome CHAR(255),
+    Carga_horaria INT,
+    Descricao CHAR(255)
+);
+
+-- Criar Tabela Responsavel
+CREATE TABLE Responsavel (
+    id_responsavel INT PRIMARY KEY AUTO_INCREMENT,
+    nome VARCHAR(100) NOT NULL,
+    cpf VARCHAR(14) NOT NULL,
+    email VARCHAR(255) UNIQUE NOT NULL,
+    senha VARCHAR(255) NOT NULL,
+    telefone VARCHAR(20),
+    endereco VARCHAR(255),
+    cidade VARCHAR(100),
+    data_nascimento DATE,
+    ativo BOOLEAN
+);
+
+-- Criar Tabela Aluno
+CREATE TABLE Aluno (
+    ID_aluno INT PRIMARY KEY AUTO_INCREMENT,
+    Nome CHAR(255),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    senha VARCHAR(255) NOT NULL,
+    CPF CHAR(14),
+    Data_nascimento DATE,
+    Sexo CHAR(10),
+    Naturalidade VARCHAR(100),
+    Endereco VARCHAR(255),
+    CEP CHAR(10),
+    ativo BOOLEAN,
+    Responsavel_ID INT,
+    FOREIGN KEY (Responsavel_ID) REFERENCES Responsavel(id_responsavel)
+);
+
+-- Criar Tabela Professor
+CREATE TABLE Professor (
+    ID_professor INT PRIMARY KEY AUTO_INCREMENT,
+    Nome CHAR(255),
+    CPF CHAR(14),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    senha VARCHAR(255) NOT NULL,
+    telefone VARCHAR(20),
+    endereco VARCHAR(255),
+    cidade VARCHAR(100),
+    data_nascimento DATE,
+    ativo BOOLEAN
+);
+
+-- Criar Tabela Professor_Disciplina (Relacionamento Muitos-para-Muitos)
+CREATE TABLE Professor_Disciplina (
+    ID_professor INT,
+    ID_disciplina INT,
+    PRIMARY KEY (ID_professor, ID_disciplina),
+    FOREIGN KEY (ID_professor) REFERENCES Professor(ID_professor),
+    FOREIGN KEY (ID_disciplina) REFERENCES Disciplina(ID_disciplina)
+);
+
+-- Criar Tabela Colaborador
+CREATE TABLE Colaborador (
+    ID_colaborador INT PRIMARY KEY AUTO_INCREMENT,
+    Nome CHAR(255),
+    CPF CHAR(11),
+    email VARCHAR(255) UNIQUE NOT NULL,
+    senha VARCHAR(255) NOT NULL,
+    telefone VARCHAR(20),
+    endereco VARCHAR(255),
+    cidade VARCHAR(100),
+    data_nascimento DATE,
+    ativo BOOLEAN
+);
+
+-- Criar Tabela Material
+CREATE TABLE Material (
+    ID_material INT PRIMARY KEY AUTO_INCREMENT,
+    Nome CHAR(255),
+    Quantidade INT,
+    Colaborador_ID INT,
+    FOREIGN KEY (Colaborador_ID) REFERENCES Colaborador(ID_colaborador)
+);
+
+-- Criar Tabela Estoque
+CREATE TABLE Estoque (
+    ID_estoque INT PRIMARY KEY AUTO_INCREMENT,
+    Material_ID INT,
+    Quantidade INT,
+    Ultima_atualizacao DATE,
+    FOREIGN KEY (Material_ID) REFERENCES Material(ID_material)
+);
+
+-- Criar Tabela Turma
+CREATE TABLE Turma (
+    ID_turma INT PRIMARY KEY AUTO_INCREMENT,
+    Nome CHAR(255),
+    Serie_ID INT,
+    Sala_ID INT,
+    FOREIGN KEY (Serie_ID) REFERENCES Serie(ID_serie),
+    FOREIGN KEY (Sala_ID) REFERENCES Sala(ID_sala)
+);
+
+CREATE TABLE Turma_Disciplina (
+    ID_turma_disciplina INT PRIMARY KEY AUTO_INCREMENT,
+    Turma_ID INT,
+    Disciplina_ID INT,
+    FOREIGN KEY (Turma_ID) REFERENCES Turma(ID_turma),
+    FOREIGN KEY (Disciplina_ID) REFERENCES Disciplina(ID_disciplina)
+);
+
+-- Criar Tabela Atividade
+CREATE TABLE Atividade (
+    ID_atividade INT PRIMARY KEY AUTO_INCREMENT,
+    Titulo VARCHAR(100),
+    Descricao TEXT,
+    Data_entrega DATE,
+    ID_professor INT,
+    ID_turma INT,
+    ID_disciplina INT,
+    FOREIGN KEY (ID_professor) REFERENCES Professor(ID_professor),
+    FOREIGN KEY (ID_turma) REFERENCES Turma(ID_turma),
+    FOREIGN KEY (ID_disciplina) REFERENCES Disciplina(ID_disciplina)
+);
+
+CREATE TABLE Entrega (
+    ID_entrega INT PRIMARY KEY AUTO_INCREMENT,
+    ID_atividade INT,
+    ID_aluno INT,
+    Caminho_arquivo VARCHAR(255),
+    Data_entrega DATETIME,
+    FOREIGN KEY (ID_atividade) REFERENCES Atividade(ID_atividade),
+    FOREIGN KEY (ID_aluno) REFERENCES Aluno(ID_aluno)
+);
+
+-- Criar Tabela Fórum
+CREATE TABLE Forum (
+    ID_forum INT PRIMARY KEY AUTO_INCREMENT,
+    Tema CHAR(255),
+    Mensagem CHAR(255),
+    Professor_ID INT,
+    Atividade_ID INT,
+    FOREIGN KEY (Professor_ID) REFERENCES Professor(ID_professor),
+    FOREIGN KEY (Atividade_ID) REFERENCES Atividade(ID_atividade)
+);
+
+-- Criar Tabela Aviso
+CREATE TABLE Aviso (
+    ID_aviso INT PRIMARY KEY AUTO_INCREMENT,
+    Conteudo CHAR(255),
+    Data_publicacao DATE,
+    Professor_ID INT,
+    FOREIGN KEY (Professor_ID) REFERENCES Professor(ID_professor)
+);
+
+-- Criar Tabela Matrícula
+CREATE TABLE Matricula (
+    ID_matricula INT PRIMARY KEY AUTO_INCREMENT,
+    Aluno_ID INT,
+    Serie_ID INT,
+    Turma_ID INT,
+    Sala_ID INT,
+    AnoLetivo_ID INT,
+    Data_matricula DATE,
+    FOREIGN KEY (Aluno_ID) REFERENCES Aluno(ID_aluno),
+    FOREIGN KEY (Serie_ID) REFERENCES Serie(ID_serie),
+    FOREIGN KEY (Turma_ID) REFERENCES Turma(ID_turma),
+    FOREIGN KEY (Sala_ID) REFERENCES Sala(ID_sala),
+    FOREIGN KEY (AnoLetivo_ID) REFERENCES AnoLetivo(ID_anoLetivo)
+);
+
+-- Criar Tabela Mensalidade
+CREATE TABLE Mensalidade (
+    ID_mensalidade INT PRIMARY KEY AUTO_INCREMENT,
+    Valor DECIMAL(10,2),
+    Data_pagamento DATE,
+    Aluno_ID INT,
+    FOREIGN KEY (Aluno_ID) REFERENCES Aluno(ID_aluno)
+);
+
+-- Criar Tabela Nota
+CREATE TABLE Nota (
+    ID_nota INT PRIMARY KEY AUTO_INCREMENT,
+    Valor DECIMAL(5,2),
+    Data_avaliacao DATE,
+    Aluno_ID INT,
+    Disciplina_ID INT,
+    FOREIGN KEY (Aluno_ID) REFERENCES Aluno(ID_aluno),
+    FOREIGN KEY (Disciplina_ID) REFERENCES Disciplina(ID_disciplina)
+);
+
+-- Criar Tabela Horário
+CREATE TABLE Horario (
+    ID_horario INT PRIMARY KEY AUTO_INCREMENT,
+    Dia_semana CHAR(50),
+    Hora_inicio TIME,
+    Hora_fim TIME,
+    Disciplina_ID INT,
+    Turma_ID INT,
+    FOREIGN KEY (Disciplina_ID) REFERENCES Disciplina(ID_disciplina),
+    FOREIGN KEY (Turma_ID) REFERENCES Turma(ID_turma)
+);
+
+-- Criar Tabela Contas_a_Pagar
+CREATE TABLE Contas_a_Pagar (
+    ID_conta INT PRIMARY KEY AUTO_INCREMENT,
+    Descricao CHAR(255),
+    Valor DECIMAL(10,2),
+    Data_vencimento DATE,
+    Situacao CHAR(50),
+    Colaborador_ID INT,
+    FOREIGN KEY (Colaborador_ID) REFERENCES Colaborador(ID_colaborador)
+);
+
+-- Criar Tabela Emprestimos
+CREATE TABLE Emprestimos (
+    ID_emprestimo INT PRIMARY KEY AUTO_INCREMENT,
+    Material_ID INT,
+    Data_emprestimo DATE,
+    Data_devolucao DATE,
+    FOREIGN KEY (Material_ID) REFERENCES Material(ID_material)
+);
+
+    
+
+INSERT INTO Aluno (ID_aluno, nome, email, senha, ativo)
+VALUES (1, 'João Silva', 'joao@escola.com', '333', TRUE);
+
+-- Inserir Professor
+INSERT INTO Professor (ID_professor, nome, email, senha, ativo)
+VALUES (2, 'Carlos Pereira', 'carlos@escola.com', '222', TRUE);
+
+INSERT INTO Colaborador (ID_colaborador, nome, email, senha, ativo)
+VALUES (3, 'Carlos Pereira', 'jhennifer@escola.com', '222', TRUE);
+
+INSERT INTO Responsavel (nome, cpf, email, senha, telefone, endereco, cidade, data_nascimento, ativo)
+VALUES 
+('Maria Souza', '123.456.789-00', 'maria@email.com', 'senha123', '(11) 99999-8888', 'Rua das Flores, 123', 'São Paulo', '1980-05-15', TRUE),
+('Thiago Silva', '123.456.000-00', 'thiago@email.com', '123', '(11) 99999-9999', 'Rua A', 'São Paulo', '1980-10-15', TRUE);
+
+INSERT INTO Sala (Nome, Capacidade, Localizacao)
+VALUES ('Sala 202', 40, 'Bloco A - Andar 2');
+INSERT INTO Sala (Nome, Capacidade, Localizacao)
+VALUES ('Sala 101', 40, 'Bloco B - Andar 1');
+INSERT INTO Sala (Nome, Capacidade, Localizacao)
+VALUES ('Sala 205', 35, 'Bloco A - Andar 2');
+
+
+
+

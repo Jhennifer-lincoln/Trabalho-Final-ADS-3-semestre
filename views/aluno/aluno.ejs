@@ -1,0 +1,56 @@
+<link rel="stylesheet" href="/css/stylestelas.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<section class="page-title text-center mt-5">
+  <h2 class="text-secondary fs-2">Área Alunos</h2>
+</section>
+
+<section class="main-content mt-4 mb-5">
+  <div class="container px-4">
+    <div class="bg-light p-4 rounded shadow">
+      <h3 class="text-primary mb-4 fs-3">Disciplinas</h3>
+
+      <% if (disciplinas.length > 0) { %>
+        <% disciplinas.forEach(d => { %>
+          <div class="course-item mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="fs-5 fw-semibold text-primary">
+                <%= d.Nome %>
+              </span>
+              <a href="/aluno/notas?id_disciplina=<%= d.ID_disciplina %>" class="btn btn-outline-primary btn-sm">
+                Ver Minhas Notas
+              </a>
+            </div>
+
+            <% const atividades = atividadesPorDisciplina[d.ID_disciplina] || []; %>
+            <% if (atividades.length > 0) { %>
+              <ul class="atividade-list list-unstyled ps-3">
+                <% atividades.forEach(a => { %>
+                  <li class="mb-2 fs-6">
+                    <strong><%= a.Titulo %></strong> – Entregar até: 
+                    <%= a.Data_entrega ? new Date(a.Data_entrega).toLocaleDateString() : 'Sem data' %>
+
+                    <a href="/aluno/visualizarAtividade/<%= a.ID_atividade %>" title="Visualizar atividade" class="ms-3">
+                      <i class="fa fa-eye fa-lg text-primary"></i>
+                    </a>
+
+                    <% if (entregasFeitas.includes(a.ID_atividade)) { %>
+                      <i class="fa fa-check-circle fa-lg text-success ms-2" title="Atividade entregue"></i>
+                      <span class="text-success fw-semibold ms-1">Entregue</span>
+                    <% } %>
+                  </li>
+                <% }) %>
+              </ul>
+            <% } else { %>
+              <p class="text-muted">Sem atividades pendentes.</p>
+            <% } %>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <p class="text-muted text-center fs-5">Você ainda não está matriculado em nenhuma disciplina.</p>
+      <% } %>
+    </div>
+  </div>
+</section>
+
+<script src="/js/scriptstelas.js"></script>

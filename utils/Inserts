@@ -1,0 +1,114 @@
+-- Responsáveis
+INSERT INTO Responsavel (nome, cpf, email, senha, telefone, endereco, cidade, data_nascimento, ativo) VALUES
+('Maria Silva', '123.456.789-00', 'maria@gmail.com', 'senha123', '11999999999', 'Rua A, 123', 'São Paulo', '1980-05-10', 1),
+('João Souza', '987.654.321-00', 'joao@gmail.com', 'senha456', '11988888888', 'Rua B, 456', 'Rio de Janeiro', '1975-11-22', 1);
+
+-- Alunos
+INSERT INTO Aluno (Nome, email, senha, CPF, Data_nascimento, Sexo, Naturalidade, Endereco, CEP, ativo, Responsavel_ID) VALUES
+('Ana Clara', 'ana@gmail.com', '1234', '111.111.111-11', '2005-06-15', 'Feminino', 'São Paulo', 'Rua X, 12', '12345-678', 1, 1),
+('Carlos Eduardo', 'carlos@gmail.com', '1234', '222.222.222-22', '2006-07-20', 'Masculino', 'Rio de Janeiro', 'Rua Y, 34', '23456-789', 1, 2);
+
+-- Ano Letivo
+INSERT INTO AnoLetivo (Ano, DiasLetivo) VALUES
+(2024, 200),
+(2025, 205);
+
+-- Série
+INSERT INTO Serie (Nome, Descricao, AnoLetivo_ID) VALUES
+('1º Ano', 'Ensino Fundamental I', 1),
+('2º Ano', 'Ensino Fundamental I', 2);
+
+-- Sala
+INSERT INTO Sala (Nome, Capacidade, Localizacao) VALUES
+('Sala 101', 30, 'Bloco A'),
+('Sala 102', 25, 'Bloco B');
+
+-- Turma
+INSERT INTO Turma (Nome, Serie_ID, Sala_ID) VALUES
+('Turma A', 1, 1),
+('Turma B', 2, 2);
+
+-- Disciplinas
+INSERT INTO Disciplina (Nome, Carga_horaria, Descricao) VALUES
+('Matemática', 80, 'Operações e problemas'),
+('Português', 90, 'Gramática e interpretação');
+
+-- Professores
+INSERT INTO Professor (Nome, CPF, email, senha, telefone, endereco, cidade, data_nascimento, ativo) VALUES
+('Luciana Torres', '333.333.333-33', 'luciana@gmail.com', 'abc123', '11977777777', 'Av. Central, 1', 'Curitiba', '1985-02-18', 1),
+('Pedro Almeida', '444.444.444-44', 'pedro@gmail.com', 'def456', '11966666666', 'Av. Norte, 2', 'Porto Alegre', '1983-10-05', 1);
+
+-- Professor_Disciplina
+INSERT INTO Professor_Disciplina (ID_professor, ID_disciplina) VALUES
+(1, 1),
+(2, 2);
+
+-- Turma_Disciplina
+INSERT INTO Turma_Disciplina (Turma_ID, Disciplina_ID) VALUES
+(1, 1),
+(2, 2);
+
+-- Atividades
+INSERT INTO Atividade (Titulo, Descricao, Data_entrega, ID_professor, ID_turma, ID_disciplina) VALUES
+('Frações - Lista 1', 'Resolver questões de frações.', '2025-06-10', 1, 1, 1),
+('Redação - Tema livre', 'Escrever uma redação criativa.', '2025-06-12', 2, 2, 2);
+
+-- Entregas
+INSERT INTO Entrega (ID_atividade, ID_aluno, Caminho_arquivo, Data_entrega, Nota, Comentario) VALUES
+(1, 1, 'uploads/frações_ana.pdf', '2025-06-09 10:30:00', 9.0, 'Boa resolução.'),
+(2, 2, 'uploads/redacao_carlos.docx', '2025-06-11 09:00:00', 8.5, 'Bem estruturada.');
+
+-- Notas
+INSERT INTO Nota (Valor, Data_avaliacao, Aluno_ID, Disciplina_ID) VALUES
+(9.5, '2025-06-10', 1, 1),
+(8.0, '2025-06-12', 2, 2);
+
+-- Colaboradores
+INSERT INTO Colaborador (Nome, CPF, email, senha, telefone, endereco, cidade, data_nascimento, ativo) VALUES
+('Marcos Lima', '55555555555', 'marcos@gmail.com', 'col123', '11955555555', 'Rua Z, 99', 'São Paulo', '1990-01-01', 1),
+('Juliana Reis', '66666666666', 'juliana@gmail.com', 'col456', '11944444444', 'Rua W, 88', 'Campinas', '1992-02-02', 1);
+
+-- Materiais
+INSERT INTO Material (Nome, Quantidade, Colaborador_ID) VALUES
+('Caderno', 100, 1),
+('Caneta', 200, 2);
+
+-- Empréstimos
+INSERT INTO Emprestimos (Material_ID, Data_emprestimo, solicitado_por_id, autorizado_por_id, Quantidade) VALUES
+(1, '2025-06-01', 1, 2, 10),
+(2, '2025-06-02', 2, 1, 20);
+
+-- Estoque
+INSERT INTO Estoque (Material_ID, Quantidade, Ultima_atualizacao) VALUES
+(1, 90, '2025-06-01'),
+(2, 180, '2025-06-02');
+
+-- Horários
+INSERT INTO Horario (Dia_semana, Hora_inicio, Hora_fim, Disciplina_ID, Turma_ID) VALUES
+('Segunda-feira', '08:00:00', '09:30:00', 1, 1),
+('Terça-feira', '10:00:00', '11:30:00', 2, 2);
+
+-- Grade Curricular
+INSERT INTO Grade_Curricular (Serie_ID, AnoLetivo_ID, Disciplinas, Carga_Horaria) VALUES
+(1, 1, 'Matemática,Português', 170),
+(2, 2, 'Matemática,Português', 180);
+
+-- Avisos
+INSERT INTO Aviso (Conteudo, Data_publicacao, Professor_ID) VALUES
+('Prova de matemática na próxima semana.', '2025-06-01', 1),
+('Entregar atividade até sexta.', '2025-06-02', 2);
+
+-- Fóruns
+INSERT INTO Forum (Tema, Mensagem, Professor_ID, Atividade_ID) VALUES
+('Dúvidas sobre frações', 'Postem suas dúvidas aqui.', 1, 1),
+('Revisão da redação', 'Comentem suas redações.', 2, 2);
+
+-- Mensalidades
+INSERT INTO Mensalidade (Valor, Data_pagamento, Aluno_ID) VALUES
+(800.00, '2025-06-01', 1),
+(850.00, '2025-06-02', 2);
+
+-- Matrículas
+INSERT INTO Matricula (Aluno_ID, Serie_ID, Turma_ID, Sala_ID, AnoLetivo_ID, Data_matricula) VALUES
+(1, 1, 1, 1, 1, '2025-01-10'),
+(2, 2, 2, 2, 2, '2025-01-12');

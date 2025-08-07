@@ -1,0 +1,70 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/stylestelas.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<style>
+    .btn-azul {
+        background-color: #007BFF;
+        border-color: #007BFF;
+        color: white;
+    }
+
+    .btn-azul:hover {
+        background-color: #0056b3;
+        border-color: #0056b3;
+    }
+
+    .badge-azul {
+        background-color: #007BFF;
+        color: white;
+    }
+</style>
+
+<br><br><br>
+<div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Atividades Definidas</h3>
+        <div class="col-md-4">
+            <input type="text" id="campoBusca" class="form-control" placeholder="Buscar por título...">
+        </div>
+    </div>
+
+    <% if (atividades && atividades.length > 0) { %>
+        <div class="table-responsive">
+            <table class="table table-striped table-hover" id="tabelaAtividades">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Título</th>
+                        <th>Descrição</th>
+                        <th>Data de Entrega</th>
+                        <th>Turma</th>
+                        <th>Ver Entregas</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% atividades.forEach(atividade => { %>
+                        <tr>
+                            <td><%= atividade.Titulo %></td>
+                            <td><%= atividade.Descricao %></td>
+                            <td><%= atividade.Data_entrega ? new Date(atividade.Data_entrega).toLocaleDateString() : 'Sem data' %></td>
+                            <td><%= atividade.turma %></td>
+                            <td>
+                                <a href="/professor/entregasAtividade/<%= atividade.ID_atividade %>" class="text-success" title="Ver Entregas">
+                                    <i class="fa fa-check-circle"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    <% } else { %>
+        <div class="alert alert-warning text-center" role="alert">
+            Nenhuma atividade definida para essa disciplina.
+        </div>
+    <% } %>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="/scripts/scriptstelas.js"></script>
+<script src="/js/professores/atividades.js"></script>

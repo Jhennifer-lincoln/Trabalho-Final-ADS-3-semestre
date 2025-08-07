@@ -1,0 +1,92 @@
+<script src="/js/alunos/cadastro.js"></script>7
+<br>
+<br>
+
+<div class="container py-5">
+  <div class="row justify-content-center">
+    <div class="col-lg-8 col-xl-6">
+      <br>
+      <div class="bg-light p-5 rounded shadow">
+        <h2 class="mb-4 text-center">Cadastro de Aluno</h2>
+        <div id="mensagem-feedback" class="mb-3 text-danger text-center"></div>
+        <form id="form-cadastro" action="/colaborador/cadastrarAluno" method="POST" enctype="multipart/form-data" novalidate>
+          <div class="form-group mb-3">
+            <label for="nome">Nome Completo</label>
+            <input type="text" class="form-control" id="nome" name="nome" required />
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="email">Email</label>
+            <input type="email" class="form-control" id="email" name="email" required />
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="senha">Senha</label>
+            <input type="password" class="form-control" id="senha" name="senha" required />
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="cpf">CPF</label>
+            <input type="text" class="form-control" id="cpf" name="cpf" required maxlength="14" placeholder="111.111.111-11" />
+            <div class="invalid-feedback d-block" id="cpf-feedback"></div>
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="data_nascimento">Data de Nascimento</label>
+            <input type="date" class="form-control" id="data_nascimento" name="data_nascimento" required />
+          </div>
+
+          <div class="form-group mb-3">
+            <label>Sexo</label>
+            <select id="sexo" name="sexo" class="form-control" required>
+              <option value="">Selecione...</option>
+              <option value="masculino">Masculino</option>
+              <option value="feminino">Feminino</option>
+            </select>
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="naturalidade">Naturalidade</label>
+            <input type="text" class="form-control" id="naturalidade" name="naturalidade" required />
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="endereco">Endereço</label>
+            <input type="text" class="form-control" id="endereco" name="endereco" required />
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="cep">CEP</label>
+            <input type="text" class="form-control" id="cep" name="cep" required maxlength="10" placeholder="XXXXX-XXX" />
+          </div>
+
+          <div class="form-group mb-3">
+            <label for="responsavel">Responsável</label>
+            <select id="responsavel" name="responsavel_id" class="form-control" required>
+              <option value="">Selecione um Responsável</option>
+              <% for(let i = 0; i < responsaveis.length; i++) { %>
+                <option value="<%= responsaveis[i].id_responsavel %>">
+                  <%= responsaveis[i].nome %>
+                </option>
+              <% } %>
+            </select>
+          </div>
+
+          <div class="form-group mb-4">
+            <label for="ativo">Ativo</label>
+            <select id="ativo" name="ativo" class="form-control" required>
+              <option value="">Selecione...</option>
+              <option value="1">Ativo</option>
+              <option value="0">Inativo</option>
+            </select>
+          </div>
+
+          <div class="form-group d-flex justify-content-between">
+            <button class="btn btn-primary" id="btn-cadastrar">Cadastrar</button>
+            <a class="btn btn-secondary" href="/colaborador/listaAluno">Voltar</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

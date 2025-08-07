@@ -1,0 +1,125 @@
+<link rel="stylesheet" href="/css/stylestelas.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+<script src="/js/professores/quadroNotas.js"></script>
+<script src="/js/professores/lancarNota.js"></script>
+
+<br><br><br><br><br><br><br><br>
+<div class="container mt-5">
+  <div class="card shadow p-4">
+    <h3 class="text-center mb-4">Quadro de Notas por Disciplina</h3>
+
+    <!-- Filtros -->
+    <form method="GET" action="/professor/quadroNotas" class="row gy-3 mb-4">
+      <div class="col-md-4">
+        <label for="id_disciplina" class="form-label">Disciplina</label>
+        <select name="id_disciplina" id="id_disciplina" class="form-select" required onchange="this.form.submit()">
+          <option value="">Selecione...</option>
+          <% disciplinas.forEach(disciplina => { %>
+            <option value="<%= disciplina.ID_disciplina %>" <%= disciplina.ID_disciplina == idDisciplinaSelecionada ? 'selected' : '' %>>
+              <%= disciplina.Nome %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label for="id_turma" class="form-label">Turma</label>
+        <select name="id_turma" id="id_turma" class="form-select" required onchange="this.form.submit()">
+          <option value="">Selecione...</option>
+          <% turmas.forEach(turma => { %>
+            <option value="<%= turma.ID_turma %>" <%= turma.ID_turma == idTurmaSelecionada ? 'selected' : '' %>>
+              <%= turma.Nome %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="col-md-4">
+        <label for="campoBusca" class="form-label">Buscar por Título</label>
+        <input type="text" id="campoBusca" class="form-control" placeholder="Digite parte do título...">
+      </div>
+    </form>
+
+    <!-- Ações -->
+    <% if (alunos.length > 0) { %>
+      <div class="mb-3 text-end">
+        <button id="btnSalvarNotas" class="btn btn-success">Salvar Notas</button>
+        <button id="sheetjsexport" class="btn btn-outline-primary">Exportar Excel</button>
+        <button id="pdfexport" class="btn btn-outline-danger">Exportar PDF</button>
+      </div>
+
+      <!-- Tabela de Notas -->
+      <div class="table-responsive">
+        <table class="table table-bordered text-center align-middle" id="TableToExport">
+          <thead class="table-light">
+            <tr>
+              <th>Aluno</th>
+              <% atividades.forEach(atividade => { %>
+                <th><%= atividade.Titulo %></th>
+              <% }) %>
+              <th>Nota Final</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% alunos.forEach(aluno => { %>
+              <tr>
+                <td class="text-start" data-id-aluno="<%= aluno.ID_aluno %>"><%= aluno.Nome %></td>
+                <% atividades.forEach(atividade => {
+                  const entrega = aluno.entregas?.find(e => e.ID_atividade === atividade.ID_atividade);
+                  const nota = entrega?.Nota;
+                  const notaValida = nota != null && !isNaN(nota);
+                %>
+                  <td>
+                    <input type="number" class="form-control campo-nota" value="<%= notaValida ? nota : '' %>" readonly>
+                  </td>
+                <% }) %>
+                <td class="nota-final">
+                  <strong class="text-success"><%= aluno.notaFinal ?? "0.00" %></strong>
+                  <% if (aluno.notasAtividades.length < atividades.length) { %>
+                    <span>⚠️</span>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else if (idDisciplinaSelecionada && idTurmaSelecionada) { %>
+      <div class="alert alert-warning text-center mt-4">
+        Nenhum aluno ou atividade encontrada para essa turma e disciplina.
+      </div>
+    <% } %>
+  </div>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const input = document.getElementById("campoBusca");
+  const tabela = document.getElementById("TableToExport");
+  const cabecalhos = tabela.querySelectorAll("thead th");
+  const linhas = tabela.querySelectorAll("tbody tr");
+
+  input.addEventListener("input", () => {
+    const filtro = input.value.toLowerCase();
+
+    cabecalhos.forEach((th, index) => {
+      if (index === 0 || index === cabecalhos.length - 1) return;
+
+      const titulo = th.textContent.toLowerCase();
+      const mostrar = titulo.includes(filtro);
+
+      th.style.display = mostrar ? "" : "none";
+
+      linhas.forEach(tr => {
+        const celula = tr.children[index];
+        if (celula) {
+          celula.style.display = mostrar ? "" : "none";
+        }
+      });
+    });
+  });
+});
+</script>

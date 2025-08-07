@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Gestão de Materiais</title>
+
+  <!-- Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/stylestelas.css" />
+
+  <!-- Font Awesome -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+
+  <style>
+    .btn-azul {
+      background-color: #007BFF;
+      border-color: #007BFF;
+      color: white;
+    }
+
+    .btn-azul:hover {
+      background-color: #0056b3;
+      border-color: #0056b3;
+    }
+
+    .table th,
+    .table td {
+      vertical-align: middle;
+    }
+  </style>
+</head>
+
+<body>
+  <br><br><br>
+  <div class="container mt-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h3 class="mb-0">Gestão de Materiais</h3>
+      <div class="d-flex gap-2">
+        <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#modalAdicionarMaterial">
+          <i class="fas fa-plus me-1"></i> Adicionar Material
+        </button>
+        <a href="/material/relatorio" class="btn btn-outline-success btn-sm">
+          <i class="fas fa-file-alt me-1"></i> Relatório
+        </a>
+      </div>
+    </div>
+
+    <% if (materiais.length > 0) { %>
+      <div class="table-responsive">
+        <table class="table table-bordered align-middle">
+          <thead class="table-dark">
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Quantidade</th>
+              <th>Colaborador</th>
+              <th class="text-center">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% materiais.forEach(material => { %>
+              <tr>
+                <td><%= material.id %></td>
+                <td><%= material.nome %></td>
+                <td><%= material.quantidade %></td>
+                <td><%= material.colaborador_nome %> (ID: <%= material.colaborador_id %>)</td>
+                <td class="text-center">
+                  <button class="btn btn-sm btn-outline-primary me-1" data-bs-toggle="modal"
+                    data-bs-target="#modalAtualizarEstoque" data-id="<%= material.id %>"
+                    data-nome="<%= material.nome %>" data-quantidade="<%= material.quantidade %>">
+                    <i class="fas fa-boxes"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-warning me-1" data-bs-toggle="modal"
+                    data-bs-target="#modalLancarUso" data-id="<%= material.id %>" data-nome="<%= material.nome %>">
+                    <i class="fas fa-hand-paper"></i>
+                  </button>
+                  <button class="btn btn-sm btn-outline-danger btn-excluir-material" data-id="<%= material.id %>"
+                    data-nome="<%= material.nome %>">
+                    <i class="fas fa-trash-alt"></i>
+                  </button>
+                </td>
+              </tr>
+            <% }) %>
+          </tbody>
+        </table>
+      </div>
+    <% } else { %>
+      <div class="alert alert-info text-center">Nenhum material cadastrado.</div>
+    <% } %>
+  </div>
+
+  <!-- Modal Adicionar Material -->
+  <div class="modal fade" id="modalAdicionarMaterial" tabindex="-1" aria-labelledby="modalAdicionarMaterialLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="formAdicionarMaterial" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalAdicionarMaterialLabel">Adicionar Material</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="nome" class="form-label">Nome do Material</label>
+            <input type="text" class="form-control" name="nome" id="nome" required />
+          </div>
+          <div class="mb-3">
+            <label for="quantidade" class="form-label">Quantidade</label>
+            <input type="number" class="form-control" name="quantidade" id="quantidade" min="0" required />
+          </div>
+          <div class="mb-3">
+            <label for="colaborador_id" class="form-label">Colaborador</label>
+            <select class="form-select" name="colaborador_id" id="colaborador_id" required>
+              <option value="" disabled selected>Selecione o colaborador</option>
+              <% colaboradores.forEach(col => { %>
+                <option value="<%= col.id_colaborador %>"><%= col.nome %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" id="btn-cadastrar-material" class="btn btn-success">Adicionar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Atualizar Estoque -->
+  <div class="modal fade" id="modalAtualizarEstoque" tabindex="-1" aria-labelledby="modalAtualizarEstoqueLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="formAtualizarEstoque" class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalAtualizarEstoqueLabel">Atualizar Estoque</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" id="estoqueMaterialId" name="id" />
+          <div class="mb-3">
+            <label for="estoqueMaterialNome" class="form-label">Nome do Material</label>
+            <input type="text" class="form-control" id="estoqueMaterialNome" readonly />
+          </div>
+          <div class="mb-3">
+            <label for="novaQuantidade" class="form-label">Nova Quantidade</label>
+            <input type="number" class="form-control" id="novaQuantidade" name="quantidade" min="0" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-primary">Salvar</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Lançar Uso -->
+  <div class="modal fade" id="modalLancarUso" tabindex="-1" aria-labelledby="modalLancarUsoLabel" aria-hidden="true">
+    <div class="modal-dialog">
+      <form id="formLancarUso" class="modal-content">
+        <input type="hidden" id="usoMaterialId" name="material_id" />
+        <input type="hidden" id="autorizadoPorId" name="autorizado_por_id" value="<%= usuarioLogado.id_colaborador %>" />
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalLancarUsoLabel">Lançar Uso do Material</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="usoMaterialNome" class="form-label">Nome do Material</label>
+            <input type="text" class="form-control" id="usoMaterialNome" readonly />
+          </div>
+          <div class="mb-3">
+            <label for="quantidadeUso" class="form-label">Quantidade Usada</label>
+            <input type="number" class="form-control" id="quantidadeUso" name="quantidade" min="1" required />
+          </div>
+          <div class="mb-3">
+            <label for="solicitadoPorId" class="form-label">Professor Solicitante</label>
+            <select class="form-select" id="solicitadoPorId" name="solicitado_por_id" required>
+              <option value="" disabled selected>Selecione o professor</option>
+              <% colaboradores.forEach(col => { %>
+                <option value="<%= col.id_colaborador %>"><%= col.nome %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-warning">Lançar Uso</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/js/material/cadastrarMaterial.js"></script>
+  <script src="/js/material/lancarUso.js"></script>
+  <script src="/js/material/atualizarEstoque.js"></script>
+  <script src="/js/material/excluirMaterial.js"></script>
+
+  <!-- Preenche os campos dos modais -->
+  <script>
+    const estoqueModal = document.getElementById('modalAtualizarEstoque');
+    if (estoqueModal) {
+      estoqueModal.addEventListener('show.bs.modal', event => {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const nome = button.getAttribute('data-nome');
+        const quantidade = button.getAttribute('data-quantidade');
+        document.getElementById('estoqueMaterialId').value = id;
+        document.getElementById('estoqueMaterialNome').value = nome;
+        document.getElementById('novaQuantidade').value = quantidade;
+      });
+    }
+
+    const usoModal = document.getElementById('modalLancarUso');
+    if (usoModal) {
+      usoModal.addEventListener('show.bs.modal', event => {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const nome = button.getAttribute('data-nome');
+        document.getElementById('usoMaterialId').value = id;
+        document.getElementById('usoMaterialNome').value = nome;
+        document.getElementById('quantidadeUso').value = '';
+        document.getElementById('solicitadoPorId').value = '';
+      });
+    }
+  </script>
+</body>
+
+</html>

@@ -1,0 +1,98 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/stylestelas.css">
+<style>
+  .btn-azul { background-color: #007BFF; border-color: #007BFF; color: white; }
+  .btn-azul:hover { background-color: #0056b3; border-color: #0056b3; }
+  .badge-azul { background-color: #007BFF; color: white; }
+</style>
+
+<br><br><br>
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h3>Associações Turma x Disciplina</h3>
+    <a href="/colaborador/adicionarDiscTurma" class="btn btn-azul">+ Adicionar Associação</a>
+  </div>
+
+  <!-- FILTROS -->
+  <div class="row mb-4">
+    <div class="col-md-6">
+      <input
+        type="text"
+        id="filtroTurmaDisc"
+        class="form-control"
+        placeholder="Filtrar por nome da turma">
+    </div>
+    <div class="col-md-6">
+      <input
+        type="text"
+        id="filtroDisciplina"
+        class="form-control"
+        placeholder="Filtrar por nome da disciplina">
+    </div>
+  </div>
+
+ <% if (associacoes && associacoes.length > 0) { %>
+  <%
+    // Agrupa por turma
+    let turmas = {};
+    associacoes.forEach(a => {
+      if (!turmas[a.turma]) {
+        turmas[a.turma] = { id: a.id, disciplinas: [] };
+      }
+      turmas[a.turma].disciplinas.push(a.disciplina);
+    });
+  %>
+  <div class="table-responsive">
+    <table id="tabelaAssociacoes" class="table table-striped table-bordered">
+      <thead class="table-dark">
+        <tr>
+          <th>ID</th>
+          <th>Turma</th>
+          <th>Disciplinas</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% Object.entries(turmas).forEach(([nomeTurma, info]) => { %>
+          <tr>
+            <td><%= info.id %></td>
+            <td><%= nomeTurma %></td>
+            <td><span span class="badge bg-primary me-1"><%= info.disciplinas.join(", ") %></span></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <div class="alert alert-warning text-center mt-3">
+    Nenhuma associação encontrada.
+  </div>
+<% } %>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const filtroTurma = document.getElementById("filtroTurmaDisc");
+    const filtroDisc  = document.getElementById("filtroDisciplina");
+    const tabela      = document.getElementById("tabelaAssociacoes");
+    if (!tabela) return;  // nada a filtrar
+
+    const linhas = tabela.querySelectorAll("tbody tr");
+
+    function aplicarFiltros() {
+      const termoTurma = filtroTurma.value.trim().toLowerCase();
+      const termoDisc  = filtroDisc.value.trim().toLowerCase();
+
+      linhas.forEach(linha => {
+        const turma      = linha.cells[1].textContent.toLowerCase();
+        const disciplina = linha.cells[2].textContent.toLowerCase();
+
+        const okTurma = !termoTurma || turma.includes(termoTurma);
+        const okDisc  = !termoDisc  || disciplina.includes(termoDisc);
+
+        linha.style.display = (okTurma && okDisc) ? "" : "none";
+      });
+    }
+
+    filtroTurma.addEventListener("input", aplicarFiltros);
+    filtroDisc.addEventListener("input", aplicarFiltros);
+  });
+</script>

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Perfil</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet"/>
+</head>
+<body class="bg-light">
+  <div class="container py-5">
+    <div class="row justify-content-center">
+      <div class="col-md-8">
+        <div class="card shadow">
+          <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h4 class="mb-0">Perfil do <%= tipoUsuario %></h4>
+            <a href="/" class="btn btn-light btn-sm">Voltar</a>
+          </div>
+          <div class="card-body">
+
+            <div class="row mb-4">
+              <div class="col-md-4 text-center">
+                <% if (usuario.foto) { %>
+                  <img src="<%= usuario.foto %>" alt="Foto de perfil" class="img-thumbnail rounded-circle" style="width: 150px;">
+                <% } else { %>
+                  <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded-circle" style="width: 150px; height: 150px;">
+                    <i class="bi bi-person" style="font-size: 3rem;"></i>
+                  </div>
+                <% } %>
+              </div>
+
+              <div class="col-md-8">
+                <h5>Nome:</h5>
+                <p><%= usuario.nome %></p>
+
+                <h5>Email:</h5>
+                <p><%= usuario.email %></p>
+
+                <% if (tipoUsuario === 'Aluno') { %>
+                  <h5>Matrícula:</h5>
+                  <p><%= usuario.matricula %></p>
+
+                  <h5>Turma:</h5>
+                  <p><%= usuario.turma %></p>
+                <% } %>
+
+                <% if (tipoUsuario === 'Professor') { %>
+                  <h5>Disciplinas:</h5>
+                  <p><%= usuario.disciplinas.join(', ') %></p>
+                <% } %>
+
+                <% if (tipoUsuario === 'Colaborador') { %>
+                  <h5>Função:</h5>
+                  <p><%= usuario.funcao %></p>
+                <% } %>
+              </div>
+            </div>
+
+            <div class="text-end">
+              <a href="/perfil/editar" class="btn btn-outline-primary">Editar Dados</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bootstrap Icons e Bundle -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

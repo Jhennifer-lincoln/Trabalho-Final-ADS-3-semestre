@@ -1,0 +1,153 @@
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+<link rel="stylesheet" href="/css/stylestelas.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+
+<style>
+  .btn-download:hover {
+    background-color: #C4B600;
+    border-color: #C4B600;
+  }
+</style>
+
+<br><br><br>
+<div class="container mt-5">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <% if (atividade) { %>
+      <h3>Entregas da Atividade: <%= atividade.Titulo %></h3>
+      <a href="/professor/atividadesDisciplina/<%= atividade.ID_disciplina %>" class="btn btn-secondary">Voltar</a>
+  </div>
+
+  <p><strong>Turma:</strong> <%= atividade.Turma %></p>
+  <p><strong>Descrição:</strong> <%= atividade.Descricao %></p>
+  <p><strong>Prazo:</strong> <%= atividade.Data_entrega ? new Date(atividade.Data_entrega).toLocaleDateString() : 'Sem data' %></p>
+  <% } %>
+
+  <% if (entregas && entregas.length > 0) { %>
+    <div class="table-responsive mt-4">
+      <table class="table table-striped table-hover">
+        <thead class="table-dark">
+          <tr>
+            <th>Aluno</th>
+            <th>Data da Entrega</th>
+            <th>Arquivo</th>
+            <th>Ações</th>
+            <th>Avaliar</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% entregas.forEach(entrega => { %>
+            <tr>
+              <td><%= entrega.NomeAluno %></td>
+              <td><%= new Date(entrega.Data_entrega).toLocaleString() %></td>
+              <td><%= entrega.Caminho_arquivo.split('/').pop() %></td>
+              <td>
+                <a class="btn btn-download btn-sm" href="/uploads/<%= entrega.Caminho_arquivo %>" download>
+                  <i class="fa fa-download"></i> Baixar
+                </a>
+              </td>
+              <td>
+                <% if (entrega.Nota != null) { %>
+                  <button 
+                    class="btn btn-warning btn-sm btn-visualizar"
+                    data-entrega-id="<%= entrega.ID_entrega %>"
+                    data-nome-aluno="<%= entrega.NomeAluno %>"
+                    data-nota="<%= entrega.Nota %>"
+                    data-comentario="<%= entrega.Comentario || '' %>"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalAvaliacao">
+                    <i class="fa fa-eye"></i> Visualizar
+                  </button>
+                <% } else { %>
+                  <button 
+                    class="btn btn-primary btn-sm btn-avaliar"
+                    data-entrega-id="<%= entrega.ID_entrega %>"
+                    data-nome-aluno="<%= entrega.NomeAluno %>"
+                    data-bs-toggle="modal"
+                    data-bs-target="#modalAvaliacao">
+                    <i class="fa fa-pen"></i> Avaliar
+                  </button>
+                <% } %>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="alert alert-warning text-center mt-4" role="alert">
+      Nenhuma entrega foi registrada para esta atividade até o momento.
+    </div>
+  <% } %>
+</div>
+
+<!-- Modal de Avaliação (sem peso) -->
+<div class="modal fade" id="modalAvaliacao" tabindex="-1" aria-labelledby="modalAvaliacaoLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form id="formAvaliacao">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="modalAvaliacaoLabel">Avaliação</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="id_entrega" id="inputIdEntrega">
+
+          <div class="mb-3">
+            <label for="inputAluno" class="form-label">Aluno</label>
+            <input type="text" class="form-control" id="inputAluno" disabled>
+          </div>
+
+          <div class="mb-3">
+            <label for="inputNota" class="form-label">Nota</label>
+            <input type="number" class="form-control" id="inputNota" name="nota" step="0.1" min="0" max="10" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="inputComentario" class="form-label">Comentário</label>
+            <textarea class="form-control" id="inputComentario" name="comentario" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="submit" class="btn btn-success">Salvar Avaliação</button>
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+<script src="/js/professores/avaliar.js"></script><!-- Scripts -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".btn-avaliar").forEach(button => {
+      button.addEventListener("click", () => {
+        document.getElementById("modalAvaliacaoLabel").textContent = "Avaliar Entrega";
+        document.getElementById("inputIdEntrega").value = button.getAttribute("data-entrega-id");
+        document.getElementById("inputAluno").value = button.getAttribute("data-nome-aluno");
+        document.getElementById("inputNota").value = "";
+        document.getElementById("inputComentario").value = "";
+      });
+    });
+
+    document.querySelectorAll(".btn-visualizar").forEach(button => {
+      button.addEventListener("click", () => {
+        document.getElementById("modalAvaliacaoLabel").textContent = "Visualizar Avaliação";
+        document.getElementById("inputIdEntrega").value = button.getAttribute("data-entrega-id");
+        document.getElementById("inputAluno").value = button.getAttribute("data-nome-aluno");
+        document.getElementById("inputNota").value = button.getAttribute("data-nota");
+        document.getElementById("inputComentario").value = button.getAttribute("data-comentario");
+
+        document.getElementById("inputNota").disabled = true;
+        document.getElementById("inputComentario").disabled = true;
+        document.querySelector("#formAvaliacao button[type='submit']").style.display = 'none';
+      });
+    });
+
+    const modal = document.getElementById("modalAvaliacao");
+    modal.addEventListener('hidden.bs.modal', () => {
+      document.getElementById("inputNota").disabled = false;
+      document.getElementById("inputComentario").disabled = false;
+      document.querySelector("#formAvaliacao button[type='submit']").style.display = '';
+    });
+  });
+</script>
